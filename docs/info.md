@@ -18,8 +18,8 @@ ACC = ACC + A_REG x B_REG for every PE whose operands are valid and writes the
 result back. The MAC rounds the product to BF16 and then adds it to the
 accumulator. It uses an 8-step shift-add multiplier, one-bit-per-cycle
 alignment and normalization, and a shared rounder (at most 27 cycles per
-MAC). A beat is 128 clock cycles, so a full run takes about 1,300 cycles
-(about 19.5 us at 66.7 MHz).
+MAC). A beat is 128 clock cycles, so a full run takes about 1,283 cycles
+(about 19.2 us at 66.7 MHz).
 
 Sharing the MAC keeps the area at about half of a design with a full
 combinational BF16 multiplier and adder in every PE, which did not route even

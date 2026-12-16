@@ -8,7 +8,7 @@ real BF16 multiplies and BF16 accumulation, driven over an 8-bit byte-serial
 host protocol. The host tiles matrix products of any size onto the array.
 
 - Top module: `tt_um_apex_bf16_systolic`
-- Tiles: 4x4 (IHP), clock 66.7 MHz (15 ns)
+- Tiles: 6x2 (IHP), clock 66.7 MHz (15 ns)
 - Chip ID: `0xA8`
 - Protocol, pinout and test procedure: [docs/info.md](docs/info.md)
 - Every test case with its inputs, outputs and the calculation logic behind the expected values: [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
