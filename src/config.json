@@ -31,6 +31,12 @@
   },
   "RUN_POST_GRT_DESIGN_REPAIR": true,
 
+  "//": "Wider repair margins so the 6x2 layout is slew/cap clean at signoff",
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 30,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 30,
+
   "//": "PnR repairs fanout with headroom for detailed-routing antenna diodes; signoff uses default limits",
   "PNR_SDC_FILE": "dir::pnr.sdc",
   "SIGNOFF_SDC_FILE": "dir::signoff.sdc",
