@@ -49,12 +49,10 @@ puts "\[INFO] Setting input delay to: $input_delay_value"
 # Tighter than signoff so antenna diodes added after routing
 # cannot push a repaired net past the signoff fanout limit.
 set_max_fanout 6 [current_design]
-if { [info exists ::env(MAX_TRANSITION_CONSTRAINT)] } {
-    set_max_transition $::env(MAX_TRANSITION_CONSTRAINT) [current_design]
-}
-if { [info exists ::env(MAX_CAPACITANCE_CONSTRAINT)] } {
-    set_max_capacitance $::env(MAX_CAPACITANCE_CONSTRAINT) [current_design]
-} 
+# Tighter than signoff (slew 2.507 ns, cap 0.300 pF at the slow corner) so
+# nets repaired here keep headroom after antenna diodes and final routing.
+set_max_transition 2.0 [current_design]
+set_max_capacitance 0.25 [current_design]
 
 # correct resetn
 set clocks [get_clocks $clock_name]
