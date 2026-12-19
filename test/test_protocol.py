@@ -7,7 +7,7 @@
 # Every case ends with the next legal command and checks that it works, so a
 # protocol violation can never leave the chip out of sync.
 #
-# Agreed behaviour (docs/info.md, "Protocol edge cases"):
+# Agreed behaviour (docs/info.md, "Protocol"):
 #   * A reply lasts until the host has accepted its final byte. Any byte
 #     received before that is discarded, sets ERROR, and the byte waiting on
 #     uo_out is kept.

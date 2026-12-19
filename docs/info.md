@@ -18,8 +18,8 @@ ACC = ACC + A_REG x B_REG for every PE whose operands are valid and writes the
 result back. The MAC rounds the product to BF16 and then adds it to the
 accumulator. It uses an 8-step shift-add multiplier, one-bit-per-cycle
 alignment and normalization, and a shared rounder (at most 27 cycles per
-MAC). A beat is 128 clock cycles, so a full run takes about 1,300 cycles
-(about 19.5 us at 66.7 MHz).
+MAC). A beat is 128 clock cycles, so a full run takes about 1,283 cycles
+(about 19.2 us at 66.7 MHz).
 
 Sharing the MAC keeps the area at about half of a design with a full
 combinational BF16 multiplier and adder in every PE, which did not route even
@@ -74,7 +74,8 @@ STATUS bits: 0 busy, 1 done, 2 A_loaded, 3 B_loaded, 4 result_valid,
   status, lane buffers, PE operand and accumulator registers, MAC
   datapath). `rst_n` passes through a 2-flop synchroniser, so hold it low
   for at least 3 clock cycles and send the first command no earlier than
-  3 cycles after releasing it. While in reset all outputs are 0.
+  3 cycles after releasing it. While in reset `uo[7:0]`, TX_VALID, BUSY and
+  DONE are 0; RX_READY stays 1.
 - **A reply lasts until the host accepts its final byte** (`TX_VALID` low
   again after the `TX_READY` pulse). A byte sent before then, at any point
   including while the last byte waits on `uo[7:0]`, is discarded and sets
@@ -89,6 +90,7 @@ STATUS bits: 0 busy, 1 done, 2 A_loaded, 3 B_loaded, 4 result_valid,
   consumes its index byte. Wait for `uio[5]` DONE or STATUS busy = 0 before
   reading results.
 - **BUSY** (`uio[4]`) is high while a run is in progress.
+- **`ena` low**: incoming bytes are ignored.
 
 ## How to test
 

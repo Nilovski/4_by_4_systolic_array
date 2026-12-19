@@ -23,7 +23,6 @@ Passing at N=K=2, 4 and 8 — same RTL, parameters only.
 | `rtl/gemm_top.sv` | operand registers, skew scheduler, run FSM |
 | `rtl/mac_bf16_stub.sv` | BF16 skeleton, identical port list |
 | `tb/sim_main.cpp` | Verilator C++ testbench + golden model |
-| `DESIGN.md` | derivations, dataflow argument, open questions on the FP MAC |
 
 ## Not done
 
