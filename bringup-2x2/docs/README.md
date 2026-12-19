@@ -1,7 +1,8 @@
 # Regenerating the PDFs
 
-The markdown in the repo root is the source of truth; these are just the
-rendering scripts.
+These are the rendering scripts only. Their sources (`WALKTHROUGH.md` and
+`DESIGN.md`) are not in this repository, so `build.sh` will not run here
+as is.
 
     cd docs && ./build.sh
 

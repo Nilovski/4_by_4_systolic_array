@@ -1,6 +1,6 @@
 # Test report: 4x4 BF16 systolic array
 
-Commit `99ee9db` (2026-11-26). Reproduce with `test/report/run_report.sh`. Icarus 12.0, cocotb 2.1.0, Python 3.12.3.
+Commit `726cfa0` (2026-12-17). Reproduce with `test/report/run_report.sh`. Icarus 12.0, cocotb 2.1.0, Python 3.13.18.
 
 ## Summary
 
@@ -13,9 +13,9 @@ Commit `99ee9db` (2026-11-26). Reproduce with `test/report/run_report.sh`. Icaru
 
 Every pass above compares the chip with `test/bf16_model.py`. The cross-check tests that model on its own, against an independent float64 reference that shares none of its code (see [Calculation logic](#calculation-logic)).
 
-Gate-level and implementation results are not produced by this script; they come from the `gds` workflow. For the current IHP layout, `gds` run [48744351582](https://github.com/Nilovski/8_by_8_systolic_array/actions/runs/48744351582) (branch `ttihp27a`, commit `f05f052`) passed `gds`, `precheck` and `gl_test` (28/28) at 15 ns with zero timing, slew, cap, fanout, DRC, LVS and antenna violations; see [SIGNOFF.md](SIGNOFF.md).
+Gate-level and implementation results are not produced by this script; they come from the `gds` workflow and are recorded, with the run links, in [SIGNOFF.md](SIGNOFF.md) and [VALIDATION.md](VALIDATION.md). The pin-level protocol and reset suite (`test/test_protocol.py`, 14 tests) also runs in CI on the RTL and the routed netlist, but is not traced in this report.
 
-Timing is closed against `CLOCK_PERIOD` = 15 ns (66.7 MHz) in `src/config.json`, matching `clock_hz` in `info.yaml`. The worst slow-corner setup slack is +4.874 ns, so the internal logic delay is about 10.1 ns; the clock is limited by the Tiny Tapeout pads, not the logic.
+Timing is constrained to `CLOCK_PERIOD` = 15 ns (66.7 MHz) in `src/config.json`, matching `clock_hz` in `info.yaml`; the clock is limited by the Tiny Tapeout pads, not the logic.
 
 Matrices are row-major. Values are BF16, shown as short decimals and as the exact 16-bit hex pattern the chip returned.
 
@@ -23,20 +23,20 @@ Matrices are row-major. Values are BF16, shown as short decimals and as the exac
 
 | # | Test | Sim time (ns) | Result |
 | --- | --- | --- | --- |
-| 1 | `test_id` | 120 | Pass |
-| 2 | `test_identity` | 15,610 | Pass |
-| 3 | `test_random` | 310,870 | Pass |
-| 4 | `test_accumulate` | 29,850 | Pass |
-| 5 | `test_rerun_without_reload` | 44,050 | Pass |
-| 6 | `test_read_element` | 14,790 | Pass |
-| 7 | `test_unknown_opcode_sets_error` | 210 | Pass |
-| 8 | `test_plan_cases` | 46,690 | Pass |
-| 9 | `test_specials` | 15,610 | Pass |
-| 10 | `test_cancellation` | 15,610 | Pass |
-| 11 | `test_status_bits_and_busy` | 30,030 | Pass |
-| 12 | `test_ena_low_ignores_input` | 250 | Pass |
-| 13 | `test_read_c_slow_host` | 17,850 | Pass |
-| 14 | `test_tiled_matmul` | 295,270 | Pass |
+| 1 | `test_id` | 140 | Pass |
+| 2 | `test_identity` | 15,630 | Pass |
+| 3 | `test_random` | 310,890 | Pass |
+| 4 | `test_accumulate` | 29,870 | Pass |
+| 5 | `test_rerun_without_reload` | 44,070 | Pass |
+| 6 | `test_read_element` | 14,810 | Pass |
+| 7 | `test_unknown_opcode_sets_error` | 230 | Pass |
+| 8 | `test_plan_cases` | 46,710 | Pass |
+| 9 | `test_specials` | 15,630 | Pass |
+| 10 | `test_cancellation` | 15,630 | Pass |
+| 11 | `test_status_bits_and_busy` | 30,050 | Pass |
+| 12 | `test_ena_low_ignores_input` | 270 | Pass |
+| 13 | `test_read_c_slow_host` | 17,870 | Pass |
+| 14 | `test_tiled_matmul` | 295,290 | Pass |
 
 ### 1. `test_id`: Pass
 

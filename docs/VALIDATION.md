@@ -9,17 +9,17 @@ timing (SDF) simulation.
 
 ## Fixed hardware and build record
 
-The reference implementation for this document is branch `ttihp27a`,
-commit `f05f052`, built for the Tiny Tapeout IHP shuttle TTIHP27a
-(`ihp-sg13cmos5l`, 4x4 tiles). Later docs-only commits leave `src/`
+The reference implementation for this document is branch `main`,
+commit `726cfa0`, built for the Tiny Tapeout IHP shuttle TTIHP27a
+(`ihp-sg13cmos5l`, 6x2 tiles). Later docs-only commits leave `src/`
 unchanged.
 
 Source hashes (SHA-256) at that commit:
 
 ```text
-ac8b446b45c51878edd356dd2815b493943d6ef502176d71f2f6e7e3c56f6fcb  info.yaml
-cec72f9efecdac5c2f15e4465d9eb82b3cc25fba9cded04b7b6555eac947b4a3  src/config.json
-93bd06b2487f6dce5332557e6d31f8c8278cd0208324660cb6a22b2847bbcf97  src/pnr.sdc
+2a32ae4b93bcf1c19f4afa321b6899711c3117c8a31b1b960cbe980a6f3588de  info.yaml
+d2efbea08e528cc4a85091c6fabd4e0dd0b05ef31b25a05c55cb9079171a3dc2  src/config.json
+9c0a56a6fa66211ed43bee5896ce7fe8a69dc0831a0d0cedb2c2c759b93bff94  src/pnr.sdc
 bd080e472f9c1134a0f13bd3e770ee866242d564bef2e76a80be74d1afc07a4c  src/signoff.sdc
 4238ab84d75eaf3b0e7935a150dc11bc7dae552dc5a6d34fd3016dd8ecea53f7  src/compute/bf16_adder.sv   (reference only, not in the build)
 9134e9e15a0309a1796f57d234934edc77bb668bf773c2ecdaa14cfa0bf2dc21  src/compute/bf16_mac_seq.sv
@@ -39,10 +39,10 @@ addc508b627cf289afa0e02b142be847553f5c8a42e558e9ab6dc944b6348f0e  src/control/ge
 
 | Check | Recorded result | Evidence |
 | --- | --- | --- |
-| GDS implementation | Passed | [GDS run 48744351582](https://github.com/Nilovski/8_by_8_systolic_array/actions/runs/48744351582) |
+| GDS implementation | Passed | [GDS run 50099548698](https://github.com/Nilovski/8_by_8_systolic_array/actions/runs/50099548698) |
 | Tiny Tapeout precheck (DRC and layout checks) | Passed | same run, `precheck` job |
 | Gate-level regression (`test.py` + `test_protocol.py` on the routed netlist) | 28 of 28 passed | same run, `gl_test` job |
-| RTL full-chip regression (28 tests) and BF16 MAC unit regression | Passed | [Test run 48744351576](https://github.com/Nilovski/8_by_8_systolic_array/actions/runs/48744351576) |
+| RTL full-chip regression (28 tests) and BF16 MAC unit regression | Passed | [Test run 50099548685](https://github.com/Nilovski/8_by_8_systolic_array/actions/runs/50099548685) |
 
 The RTL and gate-level jobs run the same pin-level cocotb suites. The
 gate-level job uses functional standard-cell models with unit delays; it
@@ -56,25 +56,27 @@ LibreLane 3.1.0rc1 through `TinyTapeout/tt-gds-action@ttihp27a`, PDK
 ### Implementation metrics
 
 Values are taken from the final metrics of the GDS run above. Per-corner
-timing and the fanout fix are in [SIGNOFF.md](SIGNOFF.md).
+timing and the electrical-violation status are in [SIGNOFF.md](SIGNOFF.md).
 
 | Metric | Recorded value |
 | --- | ---: |
 | Clock-period constraint | 15 ns (66.7 MHz) |
-| Die (4x4 tiles) | 854.40 x 710.64 um |
-| Standard-cell area (excluding fill) | 272,483 um^2 |
-| Utilization | 45.7 % |
-| Standard cells (excluding fill) | 19,885, of which 1,744 flip-flops, 4,484 timing-repair buffers (2,335 for hold) |
-| Worst setup slack | +4.874 ns at `nom_slow_1p08V_125C`; +8.526 ns typical; +10.078 ns fast |
-| Worst hold slack | +0.103 ns at `nom_fast_1p32V_m40C`; 0 hold violations at every corner |
-| Worst clock skew (setup / hold) | 0.397 ns / -0.500 ns |
-| Max slew, cap, fanout violations | 0 at every corner |
-| Routing DRC errors | 0 at the end (544 at the first iteration) |
+| Die (6x2 tiles) | 1289.28 x 313.74 um |
+| Standard-cell area (excluding fill) | 273,111 um^2 |
+| Utilization | 69.5 % |
+| Standard cells (excluding fill) | 19,939, of which 1,744 flip-flops, 4,523 timing-repair buffers (2,364 for hold) |
+| Worst setup slack | +2.730 ns at `nom_slow_1p08V_125C`; +7.255 ns typical; +9.842 ns fast |
+| Worst hold slack | +0.094 ns at `nom_fast_1p32V_m40C`; 0 hold violations at every corner |
+| Worst clock skew (setup / hold) | 0.462 ns / -0.503 ns |
+| Max slew violations | 4, slow corner only (open, see SIGNOFF.md) |
+| Max capacitance violations | 5 at every corner (open, see SIGNOFF.md) |
+| Max fanout violations | 0 at every corner |
+| Routing DRC errors | 0 at the end (1,362 at the first iteration) |
 | Magic DRC, LVS, antenna errors | 0 each |
-| Routed wirelength | 801,384 um |
-| Reported total power estimate | 10.4 mW |
+| Routed wirelength | 969,674 um |
+| Reported total power estimate | 10.7 mW |
 
-The slow-corner slack implies about 10.1 ns of internal logic delay. The
+The slow-corner slack implies about 12.3 ns of internal logic delay (roughly 81 MHz). The
 clock is held at 15 ns because the
 [Tiny Tapeout GPIO specification](https://tinytapeout.com/specs/gpio/)
 rates the pads at 66 MHz input and 33 MHz output. The protocol is fully
@@ -137,6 +139,28 @@ protocol a real host uses (`test/gemm_protocol.py`).
 | `test_read_c_slow_host` | READ_C with a host that waits 9 cycles before taking each of the 32 bytes | pass | pass |
 | `test_tiled_matmul` | Host-tiled 8x8 x 8x8 and 5x9 x 9x6 products, bit-exact with the model | pass | pass |
 
+### Protocol and reset regression (`test/test_protocol.py`)
+
+14 more pin-level tests, run with `test.py` in the same RTL and gate-level
+jobs (14 + 14 = 28).
+
+| Test | What it checks | RTL | Gate-level |
+| --- | --- | --- | --- |
+| `test_cmd_during_stalled_id_reply` | CLEAR_GEMM (then every other opcode) sent while the ID byte waits on `uo_out` is discarded, sets error, and the byte stays | pass | pass |
+| `test_cmd_at_every_reply_offset` | A stray opcode at each cycle offset from the reply request through hand-over and the pending period is discarded and sets error | pass | pass |
+| `test_cmd_during_stalled_last_read_byte` | GEMM while the last READ_C / READ_C_ELEMENT byte waits is discarded: C unchanged, no run | pass | pass |
+| `test_cmd_mid_reply_slow_host` | A run attempt in the middle of a slow READ_C is discarded, so the 32 bytes are one consistent C | pass | pass |
+| `test_read_c_while_busy_across_completion` | READ_C sent while busy returns 32 x `0xFF` even if the run finishes during the reply | pass | pass |
+| `test_read_c_while_busy_fast_host` | Same, host collects at full speed | pass | pass |
+| `test_read_element_index_after_completion` | READ_C_ELEMENT opcode while busy, index after the run ends: `0xFFFF`, error | pass | pass |
+| `test_read_element_index_while_busy` | READ_C_ELEMENT fully while busy: `0xFFFF`, error | pass | pass |
+| `test_read_after_completion_no_error` | Reads after DONE return C with no error | pass | pass |
+| `test_read_element_out_of_range` | Index >= 16 sets error, the index wraps and the stream stays in sync | pass | pass |
+| `test_run_and_load_while_busy` | GEMM/CLEAR_GEMM/LOAD while busy: ignored or swallowed, error set, operands intact | pass | pass |
+| `test_reset_power_on_state` | After reset every pin and register is known and cleared (no X on the netlist) | pass | pass |
+| `test_reset_mid_run_with_pending_reply` | Reset during a run with a reply pending clears everything | pass | pass |
+| `test_reset_mid_load` | Reset in the middle of a LOAD clears everything | pass | pass |
+
 ### Beat timing check
 
 The array advances one systolic step per 128-cycle beat. In each beat a
@@ -144,7 +168,7 @@ row's MAC visits its 4 PEs: at most 4 x (27 + 2) + 1 = 117 cycles, so the
 beat leaves 11 cycles of margin. `gemm_controller` contains a
 simulation-only assertion that fails if any row engine is still busy when
 the next beat (or the end of the run) arrives. It did not fire in any
-RTL run. A 4x4 run is 10 beats, about 1,283 cycles (about 19 us at 66.7 MHz).
+RTL run. A 4x4 run is 10 beats, about 1,283 cycles (about 19.2 us at 66.7 MHz).
 
 ## Design history
 
@@ -157,7 +181,7 @@ tests but did not complete implementation:
 | --- | --- | --- |
 | Combinational BF16 PEs | 6x2 | Placement utilization 95 %, did not fit |
 | Combinational BF16 PEs, density 70, 50 ns clock | 8x2 | Detailed routing ended at 110,281 violations after about 5 h ([run 40406305890](https://github.com/Nilovski/4x4_test/actions/runs/40406305890)) |
-| Shared multi-cycle MAC per row (this design) | 6x2 | Passed GDS, precheck and gate-level tests (SKY130); now 4x4 tiles on IHP |
+| Shared multi-cycle MAC per row (this design) | 6x2 | Passed GDS, precheck and gate-level tests (SKY130); now 6x2 tiles on IHP |
 
 These attempts were on SKY130. Synthesised with the same SKY130 HD cells (area-only mapping, typical
 corner), the combinational version is about 140,000 um^2 and this design
@@ -172,7 +196,7 @@ combinational datapath; sharing one MAC per row is what reduced the area.
   host (`gemm_protocol.matmul`), and the tiled result is still bit-exact
   with the model because the K-blocks accumulate on chip.
 - No subnormal support (flush to zero), one NaN encoding, no exception flags.
-- About 19 us per 4x4 product at 66.7 MHz.
+- About 19.2 us per 4x4 product at 66.7 MHz.
 - No silicon measurement, no SDF-annotated timing simulation, no formal
   proof.
 
@@ -189,6 +213,9 @@ python -m cocotb_tools.check_results results.xml
 cd mac
 make clean && make
 python -m cocotb_tools.check_results results.xml
+cd ..
+make -C prep                                  # data_prep_unit, 10 configurations
+python -m pytest -q test_model_xcheck.py      # bf16_model vs float64
 ```
 
 For implementation results, keep the GDS workflow URL, the commit and the
