@@ -37,6 +37,10 @@
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
   "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 30,
 
+  "//": "Buffer long nets: post-route wirelength reached 1.7 mm on a 1.29 mm die, causing slew/cap violations",
+  "DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 500,
+
   "//": "PnR repairs fanout with headroom for detailed-routing antenna diodes; signoff uses default limits",
   "PNR_SDC_FILE": "dir::pnr.sdc",
   "SIGNOFF_SDC_FILE": "dir::signoff.sdc",
